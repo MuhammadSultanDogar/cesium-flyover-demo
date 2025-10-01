@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cesium Flyover Demo</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.118/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.118/Build/Cesium/Widgets/widgets.css" rel="stylesheet" />
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  <script>
+    // Replace with your Cesium Ion token
+    Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhZWE0NzFiOC1lY2IyLTRhZDktYmYzZi0zYzAxYTZkMzc5YmQiLCJpZCI6MzQ2MTg1LCJpYXQiOjE3NTkyODUxMjd9.76jeCV9S6NbXplLVwp02zE3AyH_3MmqVmx1w9BWhHDY";
+
+    const viewer = new Cesium.Viewer("cesiumContainer", {
+      terrain: Cesium.Terrain.fromWorldTerrain(),
+    });
+
+    // Example: New York to Los Angeles
+    const start = Cesium.Cartesian3.fromDegrees(-74.006, 40.7128, 5000); // New York
+    const end = Cesium.Cartesian3.fromDegrees(-118.2437, 34.0522, 5000); // Los Angeles
+
+    async function flyRoute() {
+      // Fly from Start
+      await viewer.camera.flyTo({
+        destination: start,
+        duration: 3
+      });
+
+      // Fly to End
+      await viewer.camera.flyTo({
+        destination: end,
+        duration: 6
+      });
+
+      // Circle around the destination
+      let angle = 0;
+      function circle() {
+        angle += 0.005;
+        const radius = 10000;
+        const x = -118.2437 + (Math.cos(angle) * 0.1);
+        const y = 34.0522 + (Math.sin(angle) * 0.1);
+        viewer.camera.setView({
+          destination: Cesium.Cartesian3.fromDegrees(x, y, radius),
+          orientation: {
+            heading: angle,
+            pitch: Cesium.Math.toRadians(-20),
+          },
+        });
+        requestAnimationFrame(circle);
+      }
+      circle();
+    }
+
+    flyRoute();
+  </script>
+</body>
+</html>
